@@ -17,3 +17,11 @@ Inspired by [DankMaterialShell](https://danklinux.com/) plugin [timeuntil](https
 ## Screenshot
 
 ![Screenshot bar](img/screenshot-bar.png)
+
+## Plugin
+
+| **key**               | **type** | **default**        |
+|-----------------------|----------|--------------------|
+| timeuntil_target_date | string   | "2027-11-03 12:00" |
+| timeuntil_time_units  | select   | "days              |
+| timeuntil_after       | ""       |                    |
