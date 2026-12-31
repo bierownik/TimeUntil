@@ -6,8 +6,8 @@
   "passed":           "Die datumThat date and time has passed.",
   "underMinute":      "Minder dan een minute te gaan.",
   "remaining":        "%.1f %s over.",
-  "timereached":     "De ingevoerde datum ligt in het verleden",
-  "setadate":       "Zet een datum",
+  "timereached":      "De ingevoerde datum ligt in het verleden",
+  "setadate":         "Zet een datum",
 
   "settings": {
     "target_date": {
