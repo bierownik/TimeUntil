@@ -5,16 +5,16 @@ plugin_api = 46
 author = "bierownik"
 license = "MIT"
 dependencies = []
-tags = ["time", "date", "countdown", "widget"]
+tags = ["time", "date", "countdown"]
 icon = "calendar"
-description = "Shows how many Days/Hours/Minutes remain until a date."
+description = "Shows how many days, hours or minutes remain until a date."
 
 [[setting]]
 key = "timeuntil_target_date"
 type = "string"
 label_key = "settings.target_date.label"
 description_key = "settings.target_date.description"
-default = "2027-11-03 12:00"
+default = ""
 
 [[setting]]
 key = "timeuntil_time_units"
@@ -32,13 +32,14 @@ options = [
 key = "timeuntil_after"
 type = "string"
 label_key = "settings.after.label"
+description_key = "settings.after.description"
 default = ""
 
 [[panel]]
 id = "fields"
 entry = "fields.luau"
-width = 460
-height = 560
+width = 380
+height = 280
 placement = "floating"
 position = "center"
 keyboard_focus = "exclusive"

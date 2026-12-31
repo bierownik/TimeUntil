@@ -1,11 +1,13 @@
 {
-  "time.reached":     "The date entered lies in the past",
-
+  "title":            "Time Until",
+  "subtitle":         "Target date and time",
   "hint":             "Enter a date, with an optional time.",
-
   "placeholder":      "YYYY-MM-DD or YYYY-MM-DD HH:MM",
-
-  "set.a.date":       "Set a date",
+  "passed":           "That date and time has passed.",
+  "underMinute":      "Less than a minute remaining.",
+  "remaining":        "%.1f %s remaining.",
+  "timereached":      "That date entered lies in the past",
+  "setadate":         "Set a date",
 
   "settings": {
     "target_date": {

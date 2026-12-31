@@ -1,24 +1,27 @@
 --!nonstrict
 
-local SECONDS = {
-    minutes = 60,
-    hours = 3600,
-    days = 86400,
+local STRINGS = {
+    units = {
+        minutes = noctalia.tr("settings.time_units.minutes"),
+        hours   = noctalia.tr("settings.time_units.hours"),
+        days    = noctalia.tr("settings.time_units.days"),
+    },
+    setDate     = noctalia.tr("setadate"),
+    timereached = noctalia.tr("timereached"),
+    afterDefault = noctalia.tr("settings.after.default"),
 }
 
-local REFRESH_MS = {
-    minutes = 15000,
-    hours = 60000,
-    days = 60000,
+local UNITS = {
+    minutes = { seconds = 60, refreshMs = 15000 },
+    hours   = { seconds = 3600, refreshMs = 60000 },
+    days    = { seconds = 86400, refreshMs = 60000 },
 }
+
+local UNIT_ORDER = { "minutes", "hours", "days" }
 
 local DEFAULT_UNIT = "days"
 
-local UNIT_LABELS = {
-    minutes = noctalia.tr("settings.time_units.minutes"),
-    hours = noctalia.tr("settings.time_units.hours"),
-    days = noctalia.tr("settings.time_units.days"),
-}
+local MONTH_LENGTHS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
 
 local function getConfig(key)
     local value = noctalia.getConfig(key)
@@ -28,36 +31,49 @@ local function getConfig(key)
     return value
 end
 
+local function getStateOrConfig(stateKey, configKey)
+    local value = noctalia.state.get(stateKey)
+    if value == nil or value == "" then
+        value = getConfig(configKey)
+    end
+    return value
+end
+
 local function isLeapYear(year)
     return year % 4 == 0 and (year % 100 ~= 0 or year % 400 == 0)
 end
 
 local function daysInMonth(year, month)
-    local lengths = {
-        31, isLeapYear(year) and 29 or 28, 31, 30, 31, 30,
-        31, 31, 30, 31, 30, 31,
-    }
-    return lengths[month]
+    if month == 2 and isLeapYear(year) then
+        return 29
+    end
+    return MONTH_LENGTHS[month]
 end
 
--- Converts "YYYY-MM-DD" or "YYYY-MM-DD HH:MM[:SS]" to wall-clock seconds.
+-- Converts "YYYY-MM-DD[T| ]HH:MM[:SS]" to wall-clock seconds.
 local function parseDate(text)
     if not text then
         return nil
     end
 
+    local normalized = text:match("^%s*(.-)%s*$")
+    if not normalized or normalized == "" then
+        return nil
+    end
+    normalized = (normalized:gsub("T", " "))
+
     local y, mo, d, h, mi, sec =
-        string.match(text, "^(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d):(%d%d):(%d%d)$")
+        normalized:match("^(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d):(%d%d):(%d%d)$")
 
     if not y then
         y, mo, d, h, mi =
-            string.match(text, "^(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d):(%d%d)$")
+            normalized:match("^(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d):(%d%d)$")
         sec = "0"
     end
 
     if not y then
         y, mo, d =
-            string.match(text, "^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
+            normalized:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
         h, mi, sec = "0", "0", "0"
     end
 
@@ -68,7 +84,8 @@ local function parseDate(text)
     y, mo, d = tonumber(y), tonumber(mo), tonumber(d)
     h, mi, sec = tonumber(h), tonumber(mi), tonumber(sec)
 
-    if mo < 1 or mo > 12
+    if y < 1 or y > 9999
+        or mo < 1 or mo > 12
         or d < 1 or d > daysInMonth(y, mo)
         or h < 0 or h > 23
         or mi < 0 or mi > 59
@@ -95,8 +112,10 @@ local cachedDateText = nil
 local cachedTarget = nil
 
 local function getTarget()
-    local text = noctalia.state.get("timeuntil_target_date_text")
-        or getConfig("timeuntil_target_date")
+    local text = getStateOrConfig(
+        "timeuntil_target_date_text",
+        "timeuntil_target_date"
+    )
 
     if text ~= cachedDateText then
         cachedDateText = text
@@ -106,39 +125,65 @@ local function getTarget()
     return cachedTarget
 end
 
-function update()
-    local unit = noctalia.state.get("timeuntil_unit")
-        or getConfig("timeuntil_time_units")
+local lastRefreshMs = nil
 
-    if not SECONDS[unit] then
-        unit = DEFAULT_UNIT
+local function setRefresh(unitName)
+    local refreshMs = UNITS[unitName].refreshMs
+    if refreshMs ~= lastRefreshMs then
+        lastRefreshMs = refreshMs
+        noctalia.setUpdateInterval(refreshMs)
+    end
+end
+
+local function chooseDisplayUnit(unitName, remaining)
+    local index = #UNIT_ORDER
+    for i, name in ipairs(UNIT_ORDER) do
+        if name == unitName then
+            index = i
+            break
+        end
     end
 
-    noctalia.setUpdateInterval(REFRESH_MS[unit])
+    while index > 1 and remaining / UNITS[UNIT_ORDER[index]].seconds < 0.05 do
+        index = index - 1
+    end
+
+    return UNIT_ORDER[index]
+end
+
+function update()
+    local requested = getStateOrConfig("timeuntil_unit", "timeuntil_time_units")
+    if not UNITS[requested] then
+        requested = DEFAULT_UNIT
+    end
 
     local target = getTarget()
     if not target then
-        return barWidget.setText(noctalia.tr("set.a.date"))
+        setRefresh(requested)
+        return barWidget.setText(STRINGS.setDate)
     end
 
-    local currentText = noctalia.formatTime("%Y-%m-%d %H:%M:%S")
-    local current = parseDate(currentText)
+    local current = parseDate(noctalia.formatTime("%Y-%m-%d %H:%M:%S"))
     if not current then
-        return barWidget.setText(noctalia.tr("set.a.date"))
+        setRefresh(requested)
+        return barWidget.setText(STRINGS.setDate)
     end
 
     local remaining = target - current
     if remaining <= 0 then
-        return barWidget.setText(noctalia.tr("time.reached"))
+        setRefresh(requested)
+        return barWidget.setText(STRINGS.timereached)
     end
 
-    local TimeLeft = string.format("%.1f", remaining / SECONDS[unit])
-    local TimeUnit = UNIT_LABELS[unit]
-    local text = `{TimeLeft} {TimeUnit}`
+    local displayUnit = chooseDisplayUnit(requested, remaining)
+    setRefresh(displayUnit)
+
+    local timeLeft = string.format("%.1f", remaining / UNITS[displayUnit].seconds)
+    local text = `{timeLeft} {STRINGS.units[displayUnit]}`
 
     local afterText = getConfig("timeuntil_after")
-    if not afterText or not afterText:find("%S") then
-        afterText = noctalia.tr("settings.after.default")
+    if not afterText or not afterText:match("%S") then
+        afterText = STRINGS.afterDefault
     end
 
     return barWidget.setText(text .. " " .. afterText)
