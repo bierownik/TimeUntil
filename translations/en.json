@@ -1,0 +1,27 @@
+{
+  "time.reached":     "The date entered lies in the past",
+
+  "hint":             "Enter a date, with an optional time.",
+
+  "placeholder":      "YYYY-MM-DD or YYYY-MM-DD HH:MM",
+
+  "set.a.date":       "Set a date",
+
+  "settings": {
+    "target_date": {
+      "description":  "Use (YYYY-MM-DD) or (YYYY-MM-DD HH:MM)",
+      "label":        "Target Date:"
+    },
+    "time_units": {
+      "label":        "Time Units",
+      "description":  "Days / Hours / Minutes",
+      "days":         "Days",
+      "hours":        "Hours",
+      "minutes":      "Minutes"
+    },
+    "after": {
+      "label":        "After: (Default: \"Remaining\")",
+      "default":      "remaining"
+    }
+  }
+}

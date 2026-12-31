@@ -1,0 +1,49 @@
+id = "bierownik/timeuntil"
+name = "Time Until"
+version = "0.1.0"
+plugin_api = 46
+author = "bierownik"
+license = "MIT"
+dependencies = []
+tags = ["time", "date", "countdown", "widget"]
+icon = "calendar"
+description = "Shows how many Days/Hours/Minutes remain until a date."
+
+[[setting]]
+key = "timeuntil_target_date"
+type = "string"
+label_key = "settings.target_date.label"
+description_key = "settings.target_date.description"
+default = "2027-11-03 12:00"
+
+[[setting]]
+key = "timeuntil_time_units"
+type = "select"
+label_key = "settings.time_units.label"
+description_key = "settings.time_units.description"
+default = "days"
+options = [
+  { value = "days", label_key = "settings.time_units.days" },
+  { value = "hours", label_key = "settings.time_units.hours" },
+  { value = "minutes", label_key = "settings.time_units.minutes" },
+]
+
+[[setting]]
+key = "timeuntil_after"
+type = "string"
+label_key = "settings.after.label"
+default = ""
+
+[[panel]]
+id = "fields"
+entry = "fields.luau"
+width = 460
+height = 560
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+dismiss_on_outside_click = true
+
+[[widget]]
+id = "timeuntil"
+entry = "widget.luau"

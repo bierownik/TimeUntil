@@ -1,0 +1,27 @@
+{
+  "time.reached":     "De ingevoerde datum ligt in het verleden",
+
+  "hint":             "Voer een datum in, met een optionele tijd.",
+
+  "placeholder":      "YYYY-MM-DD of YYYY-MM-DD HH:MM",
+
+  "set.a.date":       "Zet een datum",
+
+  "settings": {
+    "target_date": {
+      "description":  "Gebruik (YYYY-MM-DD) of (YYYY-MM-DD HH:MM)",
+      "label":        "Streefdatum:"
+    },
+    "time_units": {
+      "label":        "Tijdeenheden",
+      "description":  "Dagen / Uren / Minuten",
+      "days":         "Dagen",
+      "hours":        "Uren",
+      "minutes":      "Minuten"
+    },
+    "after": {
+      "label":        "Achter: (Standaard: \"Overgebleven\")",
+      "default":      "Overgebleven"
+    }
+  }
+}
